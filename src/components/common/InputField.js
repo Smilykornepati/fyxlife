@@ -1,24 +1,66 @@
 import React from 'react';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
 
-const InputField = ({ label, value, onChange, placeholder, type = "text", error, icon: Icon }) => (
-  <div className="mb-4">
-    <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
-    <div className="relative">
-      {Icon && (
-        <Icon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-      )}
-      <input
-        type={type}
+const InputField = ({ 
+  label, 
+  value, 
+  onChange, 
+  placeholder, 
+  type = "text", 
+  error, 
+  keyboardType = 'default' 
+}) => (
+  <View style={styles.container}>
+    <Text style={styles.label}>{label}</Text>
+    <View style={styles.inputContainer}>
+      <TextInput
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChangeText={onChange}
         placeholder={placeholder}
-        className={`w-full px-4 py-3 ${Icon ? 'pl-11' : ''} border rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent ${
-          error ? 'border-red-500' : 'border-gray-300'
-        }`}
+        keyboardType={keyboardType}
+        secureTextEntry={type === 'password'}
+        style={[
+          styles.input,
+          error ? styles.inputError : null
+        ]}
+        placeholderTextColor="#9CA3AF"
       />
-    </div>
-    {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
-  </div>
+    </View>
+    {error && <Text style={styles.errorText}>{error}</Text>}
+  </View>
 );
 
-export default InputField
+const styles = StyleSheet.create({
+  container: {
+    marginBottom: 16,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#374151',
+    marginBottom: 8,
+  },
+  inputContainer: {
+    position: 'relative',
+  },
+  input: {
+    width: '100%',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    borderRadius: 12,
+    fontSize: 16,
+    backgroundColor: 'white',
+  },
+  inputError: {
+    borderColor: '#EF4444',
+  },
+  errorText: {
+    color: '#EF4444',
+    fontSize: 12,
+    marginTop: 4,
+  },
+});
+
+export default InputField;

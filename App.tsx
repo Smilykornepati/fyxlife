@@ -1,45 +1,27 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
-
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import OnboardingFlow from './src/screens/OnboardingFlow';
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  const [showOnboarding, setShowOnboarding] = useState(true);
+  const [userData, setUserData] = useState(null);
+
+  const handleOnboardingComplete = (userInfo) => {
+    setUserData(userInfo);
+    setShowOnboarding(false);
+    console.log('Onboarding completed, user data:', userInfo);
+  };
+
+  if (showOnboarding) {
+    return <OnboardingFlow onComplete={handleOnboardingComplete} />;
+  }
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <div className="App">
+      <h1>Main App Dashboard</h1>
+      <p>Welcome {userData?.name}!</p>
+      {/* Your main app components go here */}
+    </div>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;

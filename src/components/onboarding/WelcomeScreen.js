@@ -1,31 +1,72 @@
 import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import FyxlifeLogo from '../common/FyxlifeLogo';
-import { colors } from '../../constants/colors';
 
 const WelcomeScreen = ({ onNext }) => (
-  <div className="flex flex-col items-center justify-center min-h-screen bg-white px-6">
-    <div className="flex-1 flex flex-col items-center justify-center">
+  <View style={styles.container}>
+    <View style={styles.content}>
       <FyxlifeLogo size={80} />
-      <h1 className="text-3xl font-bold text-gray-800 mt-6 text-center">
+      <Text style={styles.title}>
         Welcome to Fyxlife 🌱
-      </h1>
-      <p className="text-lg text-gray-600 mt-4 text-center max-w-sm">
+      </Text>
+      <Text style={styles.subtitle}>
         Your journey to optimal wellness starts here. Let's build healthier habits together.
-      </p>
-    </div>
+      </Text>
+    </View>
     
-    <div className="w-full pb-8">
-      <button
-        onClick={onNext}
-        style={{ backgroundColor: colors.primary }}
-        className="w-full py-4 rounded-2xl text-white font-semibold text-lg flex items-center justify-center hover:opacity-90 transition-opacity"
+    <View style={styles.buttonContainer}>
+      <TouchableOpacity
+        onPress={onNext}
+        style={styles.button}
       >
-        Get Started
-        <ChevronRight className="ml-2" size={20} />
-      </button>
-    </div>
-  </div>
+        <Text style={styles.buttonText}>Get Started</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
 );
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
+    paddingHorizontal: 24,
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#374151',
+    marginTop: 24,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#6B7280',
+    marginTop: 16,
+    textAlign: 'center',
+    maxWidth: 320,
+    lineHeight: 24,
+  },
+  buttonContainer: {
+    width: '100%',
+    paddingBottom: 32,
+  },
+  button: {
+    backgroundColor: '#1B5E20',
+    paddingVertical: 16,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: 18,
+  },
+});
 
 export default WelcomeScreen;

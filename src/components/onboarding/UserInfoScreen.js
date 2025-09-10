@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { ChevronRight, User, Phone, Calendar } from 'lucide-react';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import FyxlifeLogo from '../common/FyxlifeLogo';
 import InputField from '../common/InputField';
 import SelectField from '../common/SelectField';
-import { colors } from '../../constants/colors';
 
 const UserInfoScreen = ({ onNext, userInfo, setUserInfo }) => {
   const [errors, setErrors] = useState({});
@@ -27,34 +26,32 @@ const UserInfoScreen = ({ onNext, userInfo, setUserInfo }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-6 py-8">
-      <div className="max-w-md mx-auto">
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <div className="text-center mb-8">
+        <View style={styles.header}>
           <FyxlifeLogo size={60} />
-          <h2 className="text-2xl font-bold text-gray-800 mt-4">Tell us about yourself</h2>
-          <p className="text-gray-600 mt-2">Help us personalize your wellness journey</p>
-        </div>
+          <Text style={styles.title}>Tell us about yourself</Text>
+          <Text style={styles.subtitle}>Help us personalize your wellness journey</Text>
+        </View>
 
         {/* Form */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm">
+        <View style={styles.form}>
           <InputField
             label="Full Name"
             value={userInfo.name}
             onChange={(value) => setUserInfo({ ...userInfo, name: value })}
             placeholder="Enter your name"
             error={errors.name}
-            icon={User}
           />
 
           <InputField
             label="Age"
-            value={userInfo.age}
+            value={userInfo.age.toString()}
             onChange={(value) => setUserInfo({ ...userInfo, age: parseInt(value) || '' })}
             placeholder="Enter your age"
-            type="number"
+            keyboardType="numeric"
             error={errors.age}
-            icon={Calendar}
           />
 
           <InputField
@@ -62,9 +59,8 @@ const UserInfoScreen = ({ onNext, userInfo, setUserInfo }) => {
             value={userInfo.phone}
             onChange={(value) => setUserInfo({ ...userInfo, phone: value })}
             placeholder="Enter your phone number"
-            type="tel"
+            keyboardType="phone-pad"
             error={errors.phone}
-            icon={Phone}
           />
 
           <SelectField
@@ -99,7 +95,7 @@ const UserInfoScreen = ({ onNext, userInfo, setUserInfo }) => {
             value={userInfo.weight}
             onChange={(value) => setUserInfo({ ...userInfo, weight: value })}
             placeholder="Optional"
-            type="number"
+            keyboardType="numeric"
           />
 
           <InputField
@@ -107,22 +103,74 @@ const UserInfoScreen = ({ onNext, userInfo, setUserInfo }) => {
             value={userInfo.height}
             onChange={(value) => setUserInfo({ ...userInfo, height: value })}
             placeholder="Optional"
-            type="number"
+            keyboardType="numeric"
           />
-        </div>
+        </View>
 
         {/* Continue Button */}
-        <button
-          onClick={handleNext}
-          style={{ backgroundColor: colors.primary }}
-          className="w-full py-4 rounded-2xl text-white font-semibold text-lg mt-6 flex items-center justify-center hover:opacity-90 transition-opacity"
+        <TouchableOpacity
+          onPress={handleNext}
+          style={styles.button}
         >
-          Continue
-          <ChevronRight className="ml-2" size={20} />
-        </button>
-      </div>
-    </div>
+          <Text style={styles.buttonText}>Continue</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
+  scrollContainer: {
+    paddingHorizontal: 24,
+    paddingVertical: 32,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 32,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#1F2937',
+    marginTop: 16,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#6B7280',
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  form: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 24,
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  button: {
+    backgroundColor: '#1B5E20',
+    paddingVertical: 16,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: 18,
+  },
+});
 
 export default UserInfoScreen;

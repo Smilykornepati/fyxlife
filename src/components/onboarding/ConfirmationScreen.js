@@ -1,53 +1,150 @@
 import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import FyxlifeLogo from '../common/FyxlifeLogo';
-import { colors } from '../../constants/colors';
 
 const ConfirmationScreen = ({ userInfo, onComplete }) => (
-  <div className="flex flex-col items-center justify-center min-h-screen bg-white px-6">
-    <div className="flex-1 flex flex-col items-center justify-center">
-      <div className="bg-green-100 rounded-full p-8 mb-6">
+  <View style={styles.container}>
+    <View style={styles.content}>
+      <View style={styles.logoContainer}>
         <FyxlifeLogo size={80} />
-      </div>
+      </View>
       
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-gray-800 mb-4">
+      <View style={styles.textContainer}>
+        <Text style={styles.title}>
           Hi {userInfo.name}, your profile is ready 🎉
-        </h1>
-        <p className="text-lg text-gray-600 max-w-sm">
+        </Text>
+        <Text style={styles.subtitle}>
           Welcome to your wellness journey! Let's start building those healthy habits.
-        </p>
+        </Text>
         
         {/* Profile Summary */}
-        <div className="bg-gray-50 rounded-2xl p-4 mt-6 text-left">
-          <h3 className="font-semibold text-gray-800 mb-3">Your Profile Summary:</h3>
-          <div className="space-y-2 text-sm text-gray-600">
-            <div className="flex justify-between">
-              <span>Age:</span>
-              <span>{userInfo.age} years</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Gender:</span>
-              <span className="capitalize">{userInfo.gender?.replace('-', ' ')}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Activity Level:</span>
-              <span className="capitalize">{userInfo.activityLevel?.replace('-', ' ')}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+        <View style={styles.summaryContainer}>
+          <Text style={styles.summaryTitle}>Your Profile Summary:</Text>
+          <View style={styles.summaryContent}>
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Age:</Text>
+              <Text style={styles.summaryValue}>{userInfo.age} years</Text>
+            </View>
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Gender:</Text>
+              <Text style={styles.summaryValue}>
+                {userInfo.gender?.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+              </Text>
+            </View>
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Activity Level:</Text>
+              <Text style={styles.summaryValue}>
+                {userInfo.activityLevel?.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+              </Text>
+            </View>
+            {userInfo.weight && (
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>Weight:</Text>
+                <Text style={styles.summaryValue}>{userInfo.weight} kg</Text>
+              </View>
+            )}
+            {userInfo.height && (
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>Height:</Text>
+                <Text style={styles.summaryValue}>{userInfo.height} cm</Text>
+              </View>
+            )}
+          </View>
+        </View>
+      </View>
+    </View>
     
-    <div className="w-full pb-8">
-      <button
-        onClick={onComplete}
-        style={{ backgroundColor: colors.primary }}
-        className="w-full py-4 rounded-2xl text-white font-semibold text-lg hover:opacity-90 transition-opacity"
+    <View style={styles.buttonContainer}>
+      <TouchableOpacity
+        onPress={onComplete}
+        style={styles.button}
       >
-        Start My Journey
-      </button>
-    </div>
-  </div>
+        <Text style={styles.buttonText}>Start My Journey</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
 );
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
+    paddingHorizontal: 24,
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  logoContainer: {
+    backgroundColor: '#F0F9FF',
+    borderRadius: 50,
+    padding: 32,
+    marginBottom: 24,
+  },
+  textContainer: {
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#1F2937',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#6B7280',
+    maxWidth: 320,
+    textAlign: 'center',
+    lineHeight: 24,
+  },
+  summaryContainer: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: 16,
+    padding: 16,
+    marginTop: 24,
+    width: '100%',
+    maxWidth: 320,
+  },
+  summaryTitle: {
+    fontWeight: '600',
+    color: '#1F2937',
+    marginBottom: 12,
+  },
+  summaryContent: {
+    gap: 8,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  summaryLabel: {
+    fontSize: 14,
+    color: '#6B7280',
+  },
+  summaryValue: {
+    fontSize: 14,
+    color: '#1F2937',
+    fontWeight: '500',
+  },
+  buttonContainer: {
+    width: '100%',
+    paddingBottom: 32,
+  },
+  button: {
+    backgroundColor: '#1B5E20',
+    paddingVertical: 16,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: 18,
+  },
+});
 
 export default ConfirmationScreen;

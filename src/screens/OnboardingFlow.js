@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { WelcomeScreen, UserInfoScreen, ConfirmationScreen } from '../components/onboarding';
-import { colors } from '../constants/colors';
 
 const OnboardingFlow = ({ onComplete }) => {
   const [currentScreen, setCurrentScreen] = useState(0);
@@ -34,21 +34,41 @@ const OnboardingFlow = ({ onComplete }) => {
   ];
 
   return (
-    <div className="max-w-md mx-auto bg-white min-h-screen relative">
+    <View style={styles.container}>
       {/* Progress indicator */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gray-200 z-10">
-        <div 
-          className="h-full transition-all duration-300"
-          style={{ 
-            width: `${((currentScreen + 1) / screens.length) * 100}%`,
-            backgroundColor: colors.primary
-          }}
+      <View style={styles.progressContainer}>
+        <View 
+          style={[
+            styles.progressBar,
+            { width: `${((currentScreen + 1) / screens.length) * 100}%` }
+          ]}
         />
-      </div>
+      </View>
       
       {screens[currentScreen]}
-    </div>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
+    position: 'relative'
+  },
+  progressContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: '#E5E7EB',
+    zIndex: 10
+  },
+  progressBar: {
+    height: '100%',
+    backgroundColor: '#1B5E20'
+  }
+});
 
 export default OnboardingFlow;
