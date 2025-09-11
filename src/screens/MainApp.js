@@ -5,15 +5,8 @@ import BottomNavigation from '../components/navigation/BottomNavigation';
 import HomeScreen from './HomeScreen';
 import ProgressScreen from './ProgressScreen'
 import RiskMeterScreen from './RiskMeterScreen';
+import ProfileScreen from './ProfileScreen'
 
-
-
-const ProfileScreen = ({ userData }) => (
-  <View style={styles.placeholderScreen}>
-    <Text style={styles.placeholderText}>Profile</Text>
-    <Text style={styles.placeholderSubtext}>Hello, {userData?.name || 'User'}!</Text>
-  </View>
-);
 
 const MainApp = ({ userData }) => {
   const [activeTab, setActiveTab] = useState('home');
