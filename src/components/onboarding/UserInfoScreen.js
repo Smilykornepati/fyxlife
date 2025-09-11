@@ -6,22 +6,51 @@ import SelectField from '../common/SelectField';
 
 const UserInfoScreen = ({ onNext, userInfo, setUserInfo }) => {
   const [errors, setErrors] = useState({});
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
 
   const validateForm = () => {
     const newErrors = {};
-    if (!userInfo.name.trim()) newErrors.name = 'Name is required';
-    if (!userInfo.age || userInfo.age < 1 || userInfo.age > 120) newErrors.age = 'Please enter a valid age';
-    if (!userInfo.phone.trim()) newErrors.phone = 'Phone number is required';
-    if (!userInfo.gender) newErrors.gender = 'Please select gender';
-    if (!userInfo.activityLevel) newErrors.activityLevel = 'Please select activity level';
+    
+    if (!userInfo.name || !userInfo.name.trim()) {
+      newErrors.name = 'Name is required';
+    }
+    
+    if (!userInfo.age || userInfo.age < 1 || userInfo.age > 120) {
+      newErrors.age = 'Please enter a valid age (1-120)';
+    }
+    
+    if (!userInfo.phone || !userInfo.phone.trim()) {
+      newErrors.phone = 'Phone number is required';
+    }
+    
+    if (!userInfo.gender) {
+      newErrors.gender = 'Please select gender';
+    }
+    
+    if (!userInfo.activityLevel) {
+      newErrors.activityLevel = 'Please select activity level';
+    }
     
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleNext = () => {
+    setHasAttemptedSubmit(true);
     if (validateForm()) {
       onNext();
+    }
+  };
+
+  // Helper function to update user info
+  const updateUserInfo = (field, value) => {
+    setUserInfo({ ...userInfo, [field]: value });
+    
+    // Clear error for this field if it was previously invalid and user is now entering data
+    if (hasAttemptedSubmit && errors[field]) {
+      const newErrors = { ...errors };
+      delete newErrors[field];
+      setErrors(newErrors);
     }
   };
 
@@ -39,47 +68,48 @@ const UserInfoScreen = ({ onNext, userInfo, setUserInfo }) => {
         <View style={styles.form}>
           <InputField
             label="Full Name"
-            value={userInfo.name}
-            onChange={(value) => setUserInfo({ ...userInfo, name: value })}
+            value={userInfo.name || ''}
+            onChange={(value) => updateUserInfo('name', value)}
             placeholder="Enter your name"
-            error={errors.name}
+            error={hasAttemptedSubmit ? errors.name : null}
           />
 
           <InputField
             label="Age"
-            value={userInfo.age.toString()}
-            onChange={(value) => setUserInfo({ ...userInfo, age: parseInt(value) || '' })}
+            value={userInfo.age ? userInfo.age.toString() : ''}
+            onChange={(value) => {
+              const numericValue = value.replace(/[^0-9]/g, '');
+              updateUserInfo('age', numericValue ? parseInt(numericValue) : '');
+            }}
             placeholder="Enter your age"
             keyboardType="numeric"
-            error={errors.age}
+            error={hasAttemptedSubmit ? errors.age : null}
           />
 
           <InputField
             label="Phone Number"
-            value={userInfo.phone}
-            onChange={(value) => setUserInfo({ ...userInfo, phone: value })}
+            value={userInfo.phone || ''}
+            onChange={(value) => updateUserInfo('phone', value)}
             placeholder="Enter your phone number"
             keyboardType="phone-pad"
-            error={errors.phone}
+            error={hasAttemptedSubmit ? errors.phone : null}
           />
 
           <SelectField
             label="Gender"
-            value={userInfo.gender}
-            onChange={(value) => setUserInfo({ ...userInfo, gender: value })}
+            value={userInfo.gender || ''}
+            onChange={(value) => updateUserInfo('gender', value)}
             options={[
               { value: 'male', label: 'Male' },
-              { value: 'female', label: 'Female' },
-              { value: 'other', label: 'Other' },
-              { value: 'prefer-not-to-say', label: 'Prefer not to say' }
+              { value: 'female', label: 'Female' }
             ]}
-            error={errors.gender}
+            error={hasAttemptedSubmit ? errors.gender : null}
           />
 
           <SelectField
             label="Activity Level"
-            value={userInfo.activityLevel}
-            onChange={(value) => setUserInfo({ ...userInfo, activityLevel: value })}
+            value={userInfo.activityLevel || ''}
+            onChange={(value) => updateUserInfo('activityLevel', value)}
             options={[
               { value: 'sedentary', label: 'Sedentary (Little to no exercise)' },
               { value: 'lightly-active', label: 'Lightly Active (1-3 days/week)' },
@@ -87,21 +117,27 @@ const UserInfoScreen = ({ onNext, userInfo, setUserInfo }) => {
               { value: 'very-active', label: 'Very Active (6-7 days/week)' },
               { value: 'extremely-active', label: 'Extremely Active (2x/day or intense)' }
             ]}
-            error={errors.activityLevel}
+            error={hasAttemptedSubmit ? errors.activityLevel : null}
           />
 
           <InputField
             label="Current Weight (kg)"
-            value={userInfo.weight}
-            onChange={(value) => setUserInfo({ ...userInfo, weight: value })}
+            value={userInfo.weight || ''}
+            onChange={(value) => {
+              const numericValue = value.replace(/[^0-9.]/g, '');
+              updateUserInfo('weight', numericValue);
+            }}
             placeholder="Optional"
             keyboardType="numeric"
           />
 
           <InputField
             label="Height (cm)"
-            value={userInfo.height}
-            onChange={(value) => setUserInfo({ ...userInfo, height: value })}
+            value={userInfo.height || ''}
+            onChange={(value) => {
+              const numericValue = value.replace(/[^0-9.]/g, '');
+              updateUserInfo('height', numericValue);
+            }}
             placeholder="Optional"
             keyboardType="numeric"
           />
