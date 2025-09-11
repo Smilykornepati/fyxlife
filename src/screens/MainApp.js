@@ -3,21 +3,10 @@ import React, { useState } from 'react';
 import { View, StyleSheet, SafeAreaView } from 'react-native';
 import BottomNavigation from '../components/navigation/BottomNavigation';
 import HomeScreen from './HomeScreen';
+import ProgressScreen from './ProgressScreen'
+import RiskMeterScreen from './RiskMeterScreen';
 
-// Placeholder screens for other tabs
-const ProgressScreen = () => (
-  <View style={styles.placeholderScreen}>
-    <Text style={styles.placeholderText}>Progress Screen</Text>
-    <Text style={styles.placeholderSubtext}>Coming soon...</Text>
-  </View>
-);
 
-const RiskMeterScreen = () => (
-  <View style={styles.placeholderScreen}>
-    <Text style={styles.placeholderText}>Risk-o-meter</Text>
-    <Text style={styles.placeholderSubtext}>Coming soon...</Text>
-  </View>
-);
 
 const ProfileScreen = ({ userData }) => (
   <View style={styles.placeholderScreen}>
