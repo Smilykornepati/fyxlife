@@ -8,15 +8,10 @@ const RiskMeterScreen = ({ userData }) => {
   const [riskData, setRiskData] = useState({});
 
   useEffect(() => {
-    // Initialize risk data based on user profile
     initializeRiskData();
   }, [userData]);
 
   const initializeRiskData = () => {
-    // Simulate risk assessment for a moderately healthy user in their late 30s
-    const baseAge = userData?.age || 38;
-    const activityLevel = userData?.activityLevel || 'moderately-active';
-    
     const risks = {
       overview: {
         overallRisk: 'Medium',
@@ -59,10 +54,10 @@ const RiskMeterScreen = ({ userData }) => {
         overallRisk: 'Low',
         riskScore: 25,
         conditions: [
-          { name: 'Alzheimer\'s', risk: 'Low', score: 15, factors: ['Age', 'Genetics'] },
-          { name: 'Parkinson\'s', risk: 'Low', score: 10, factors: ['Age', 'Environment'] },
+          { name: 'Alzheimer\'s Disease', risk: 'Low', score: 15, factors: ['Age', 'Genetics'] },
+          { name: 'Parkinson\'s Disease', risk: 'Low', score: 10, factors: ['Age', 'Environment'] },
           { name: 'Depression', risk: 'Medium', score: 40, factors: ['Stress', 'Sleep'] },
-          { name: 'Anxiety', risk: 'Medium', score: 35, factors: ['Lifestyle', 'Stress'] }
+          { name: 'Anxiety Disorders', risk: 'Medium', score: 35, factors: ['Lifestyle', 'Stress'] }
         ]
       },
       respiratory: {
@@ -81,19 +76,19 @@ const RiskMeterScreen = ({ userData }) => {
   };
 
   const systemOptions = [
-    { key: 'overview', label: 'Overview', icon: '📊' },
-    { key: 'cardiovascular', label: 'Cardiovascular', icon: '❤️' },
-    { key: 'metabolic', label: 'Metabolic', icon: '⚡' },
-    { key: 'musculoskeletal', label: 'Musculoskeletal', icon: '🦴' },
-    { key: 'neurological', label: 'Neurological', icon: '🧠' },
-    { key: 'respiratory', label: 'Respiratory', icon: '🫁' }
+    { key: 'overview', label: 'Overview' },
+    { key: 'cardiovascular', label: 'Heart & Blood' },
+    { key: 'metabolic', label: 'Metabolism' },
+    { key: 'musculoskeletal', label: 'Bones & Joints' },
+    { key: 'neurological', label: 'Brain & Mind' },
+    { key: 'respiratory', label: 'Lungs & Airways' }
   ];
 
   const getRiskColor = (risk) => {
     switch (risk.toLowerCase()) {
-      case 'high': return '#EF4444';
-      case 'medium': return '#F59E0B';
-      case 'low': return '#22C55E';
+      case 'high': return '#DC2626';
+      case 'medium': return '#D97706';
+      case 'low': return '#059669';
       default: return '#6B7280';
     }
   };
@@ -102,38 +97,71 @@ const RiskMeterScreen = ({ userData }) => {
     switch (risk.toLowerCase()) {
       case 'high': return '#FEF2F2';
       case 'medium': return '#FFFBEB';
-      case 'low': return '#F0FDF4';
+      case 'low': return '#ECFDF5';
       default: return '#F9FAFB';
     }
   };
 
   const renderSystemSelector = () => (
-    <ScrollView 
-      horizontal 
-      showsHorizontalScrollIndicator={false} 
-      style={styles.systemSelector}
-      contentContainerStyle={styles.systemSelectorContent}
-    >
-      {systemOptions.map((option) => (
-        <TouchableOpacity
-          key={option.key}
-          style={[
-            styles.systemButton,
-            selectedSystem === option.key && styles.systemButtonActive
-          ]}
-          onPress={() => setSelectedSystem(option.key)}
-        >
-          <Text style={styles.systemIcon}>{option.icon}</Text>
-          <Text style={[
-            styles.systemButtonText,
-            selectedSystem === option.key && styles.systemButtonTextActive
-          ]}>
-            {option.label}
-          </Text>
-        </TouchableOpacity>
-      ))}
-    </ScrollView>
+    <View style={styles.systemSelector}>
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.systemSelectorContent}
+      >
+        {systemOptions.map((option) => (
+          <TouchableOpacity
+            key={option.key}
+            style={[
+              styles.systemButton,
+              selectedSystem === option.key && styles.systemButtonActive
+            ]}
+            onPress={() => setSelectedSystem(option.key)}
+          >
+            <Text style={[
+              styles.systemButtonText,
+              selectedSystem === option.key && styles.systemButtonTextActive
+            ]}>
+              {option.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
   );
+
+  const renderRiskGauge = (score, size = 120) => {
+    const radius = size / 2;
+    const strokeWidth = 8;
+    const normalizedRadius = radius - strokeWidth * 2;
+    const circumference = normalizedRadius * 2 * Math.PI;
+    const strokeDasharray = `${circumference} ${circumference}`;
+    const strokeDashoffset = circumference - (score / 100) * circumference;
+
+    return (
+      <View style={[styles.gaugeContainer, { width: size, height: size }]}>
+        <View style={styles.gaugeBackground}>
+          <View style={[styles.gaugeCircle, { 
+            width: size - strokeWidth, 
+            height: size - strokeWidth,
+            borderWidth: strokeWidth / 2,
+            borderColor: '#E5E7EB'
+          }]} />
+          <View style={[styles.gaugeProgress, { 
+            width: size - strokeWidth, 
+            height: size - strokeWidth,
+            borderWidth: strokeWidth / 2,
+            borderColor: getRiskColor(score > 70 ? 'High' : score > 30 ? 'Medium' : 'Low'),
+            transform: [{ rotate: '-90deg' }]
+          }]} />
+        </View>
+        <View style={styles.gaugeCenter}>
+          <Text style={styles.gaugeScore}>{score}</Text>
+          <Text style={styles.gaugeLabel}>Risk Score</Text>
+        </View>
+      </View>
+    );
+  };
 
   const renderOverview = () => {
     const data = riskData.overview;
@@ -141,65 +169,47 @@ const RiskMeterScreen = ({ userData }) => {
 
     return (
       <View style={styles.content}>
-        {/* Overall Risk Score */}
+        {/* Overall Risk Assessment */}
         <View style={styles.overviewCard}>
-          <Text style={styles.cardTitle}>Overall Health Risk Assessment</Text>
-          <View style={styles.riskScoreContainer}>
-            <View style={styles.riskGauge}>
-              <View style={[
-                styles.riskGaugeArc,
-                { 
-                  borderColor: getRiskColor(data.overallRisk),
-                  transform: [{ rotate: `${(data.riskScore / 100) * 180}deg` }]
-                }
-              ]} />
-              <View style={styles.riskScoreCenter}>
-                <Text style={styles.riskScoreNumber}>{data.riskScore}</Text>
-                <Text style={styles.riskScoreLabel}>Risk Score</Text>
-              </View>
-            </View>
-            <View style={styles.riskLegend}>
-              <View style={styles.riskLegendItem}>
-                <View style={[styles.riskDot, { backgroundColor: '#22C55E' }]} />
-                <Text style={styles.riskLegendText}>Low Risk (0-30)</Text>
-              </View>
-              <View style={styles.riskLegendItem}>
-                <View style={[styles.riskDot, { backgroundColor: '#F59E0B' }]} />
-                <Text style={styles.riskLegendText}>Medium Risk (31-70)</Text>
-              </View>
-              <View style={styles.riskLegendItem}>
-                <View style={[styles.riskDot, { backgroundColor: '#EF4444' }]} />
-                <Text style={styles.riskLegendText}>High Risk (71-100)</Text>
+          <Text style={styles.cardTitle}>Overall Health Risk</Text>
+          <View style={styles.overviewContent}>
+            {renderRiskGauge(data.riskScore, 140)}
+            <View style={styles.overviewStats}>
+              <View style={[styles.riskLevel, { backgroundColor: getRiskBackgroundColor(data.overallRisk) }]}>
+                <Text style={styles.riskLevelLabel}>Current Risk Level</Text>
+                <Text style={[styles.riskLevelValue, { color: getRiskColor(data.overallRisk) }]}>
+                  {data.overallRisk}
+                </Text>
               </View>
             </View>
           </View>
         </View>
 
-        {/* Risk Summary */}
-        <View style={styles.summaryCard}>
-          <Text style={styles.cardTitle}>Risk Areas Summary</Text>
-          <View style={styles.summaryGrid}>
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryNumber}>{data.highRiskAreas}</Text>
-              <Text style={styles.summaryLabel}>High Risk</Text>
-              <View style={[styles.summaryBar, { backgroundColor: '#EF4444' }]} />
+        {/* Risk Distribution */}
+        <View style={styles.distributionCard}>
+          <Text style={styles.cardTitle}>Risk Distribution</Text>
+          <View style={styles.distributionGrid}>
+            <View style={styles.distributionItem}>
+              <View style={[styles.distributionDot, { backgroundColor: '#DC2626' }]} />
+              <Text style={styles.distributionNumber}>{data.highRiskAreas}</Text>
+              <Text style={styles.distributionLabel}>High Risk</Text>
             </View>
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryNumber}>{data.mediumRiskAreas}</Text>
-              <Text style={styles.summaryLabel}>Medium Risk</Text>
-              <View style={[styles.summaryBar, { backgroundColor: '#F59E0B' }]} />
+            <View style={styles.distributionItem}>
+              <View style={[styles.distributionDot, { backgroundColor: '#D97706' }]} />
+              <Text style={styles.distributionNumber}>{data.mediumRiskAreas}</Text>
+              <Text style={styles.distributionLabel}>Medium Risk</Text>
             </View>
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryNumber}>{data.lowRiskAreas}</Text>
-              <Text style={styles.summaryLabel}>Low Risk</Text>
-              <View style={[styles.summaryBar, { backgroundColor: '#22C55E' }]} />
+            <View style={styles.distributionItem}>
+              <View style={[styles.distributionDot, { backgroundColor: '#059669' }]} />
+              <Text style={styles.distributionNumber}>{data.lowRiskAreas}</Text>
+              <Text style={styles.distributionLabel}>Low Risk</Text>
             </View>
           </View>
         </View>
 
-        {/* Quick System Overview */}
-        <View style={styles.quickOverviewCard}>
-          <Text style={styles.cardTitle}>System Health Overview</Text>
+        {/* System Health Overview */}
+        <View style={styles.systemOverviewCard}>
+          <Text style={styles.cardTitle}>Health Systems</Text>
           {systemOptions.slice(1).map((system) => {
             const systemData = riskData[system.key];
             if (!systemData) return null;
@@ -207,26 +217,21 @@ const RiskMeterScreen = ({ userData }) => {
             return (
               <TouchableOpacity
                 key={system.key}
-                style={styles.quickSystemItem}
+                style={styles.systemOverviewItem}
                 onPress={() => setSelectedSystem(system.key)}
               >
-                <View style={styles.quickSystemInfo}>
-                  <Text style={styles.systemIcon}>{system.icon}</Text>
-                  <View style={styles.quickSystemText}>
-                    <Text style={styles.quickSystemName}>{system.label}</Text>
-                    <Text style={styles.quickSystemRisk}>
-                      Overall Risk: {systemData.overallRisk}
-                    </Text>
+                <View style={styles.systemInfo}>
+                  <Text style={styles.systemName}>{system.label}</Text>
+                  <View style={styles.systemRiskContainer}>
+                    <View style={[styles.riskIndicator, { backgroundColor: getRiskColor(systemData.overallRisk) }]} />
+                    <Text style={styles.systemRisk}>{systemData.overallRisk} Risk</Text>
                   </View>
                 </View>
-                <View style={styles.quickSystemScore}>
-                  <Text style={[
-                    styles.quickScoreText,
-                    { color: getRiskColor(systemData.overallRisk) }
-                  ]}>
+                <View style={styles.systemScore}>
+                  <Text style={[styles.systemScoreText, { color: getRiskColor(systemData.overallRisk) }]}>
                     {systemData.riskScore}
                   </Text>
-                  <Text style={styles.quickScoreArrow}>→</Text>
+                  <View style={styles.chevronRight} />
                 </View>
               </TouchableOpacity>
             );
@@ -245,26 +250,43 @@ const RiskMeterScreen = ({ userData }) => {
     return (
       <View style={styles.content}>
         {/* System Header */}
-        <View style={[
-          styles.systemHeaderCard,
-          { backgroundColor: getRiskBackgroundColor(data.overallRisk) }
-        ]}>
-          <View style={styles.systemHeader}>
-            <Text style={styles.systemHeaderIcon}>{selectedSystemInfo?.icon}</Text>
-            <View style={styles.systemHeaderInfo}>
-              <Text style={styles.systemHeaderTitle}>{selectedSystemInfo?.label} System</Text>
-              <Text style={styles.systemHeaderRisk}>
-                Overall Risk: {data.overallRisk}
+        <View style={[styles.systemDetailHeader, { backgroundColor: getRiskBackgroundColor(data.overallRisk) }]}>
+          <View style={styles.systemDetailInfo}>
+            <Text style={styles.systemDetailTitle}>{selectedSystemInfo?.label}</Text>
+            <Text style={styles.systemDetailSubtitle}>Health System Assessment</Text>
+          </View>
+          <View style={styles.systemDetailScore}>
+            <Text style={[styles.systemDetailScoreText, { color: getRiskColor(data.overallRisk) }]}>
+              {data.riskScore}
+            </Text>
+            <Text style={styles.systemDetailScoreLabel}>Risk Score</Text>
+          </View>
+        </View>
+
+        {/* Risk Level Summary */}
+        <View style={styles.riskSummaryCard}>
+          <Text style={styles.cardTitle}>Risk Assessment</Text>
+          <View style={styles.riskSummaryContent}>
+            <View style={[styles.riskBadgeLarge, { 
+              backgroundColor: getRiskBackgroundColor(data.overallRisk),
+              borderColor: getRiskColor(data.overallRisk)
+            }]}>
+              <Text style={[styles.riskBadgeText, { color: getRiskColor(data.overallRisk) }]}>
+                {data.overallRisk.toUpperCase()} RISK
               </Text>
             </View>
-            <View style={styles.systemScore}>
-              <Text style={[
-                styles.systemScoreNumber,
-                { color: getRiskColor(data.overallRisk) }
-              ]}>
-                {data.riskScore}
-              </Text>
+            <View style={styles.riskProgressBar}>
+              <View 
+                style={[
+                  styles.riskProgress,
+                  { 
+                    width: `${data.riskScore}%`,
+                    backgroundColor: getRiskColor(data.overallRisk)
+                  }
+                ]}
+              />
             </View>
+            <Text style={styles.riskProgressText}>{data.riskScore}/100 Risk Points</Text>
           </View>
         </View>
 
@@ -275,28 +297,18 @@ const RiskMeterScreen = ({ userData }) => {
             <View key={index} style={styles.conditionItem}>
               <View style={styles.conditionHeader}>
                 <Text style={styles.conditionName}>{condition.name}</Text>
-                <View style={[
-                  styles.riskBadge,
-                  { 
-                    backgroundColor: getRiskBackgroundColor(condition.risk),
-                    borderColor: getRiskColor(condition.risk)
-                  }
-                ]}>
-                  <Text style={[
-                    styles.riskBadgeText,
-                    { color: getRiskColor(condition.risk) }
-                  ]}>
-                    {condition.risk} Risk
+                <View style={[styles.riskBadgeSmall, { backgroundColor: getRiskBackgroundColor(condition.risk) }]}>
+                  <Text style={[styles.riskBadgeSmallText, { color: getRiskColor(condition.risk) }]}>
+                    {condition.risk}
                   </Text>
                 </View>
               </View>
               
-              <View style={styles.conditionScore}>
-                <Text style={styles.conditionScoreLabel}>Risk Score: {condition.score}/100</Text>
+              <View style={styles.conditionProgress}>
                 <View style={styles.conditionProgressBar}>
                   <View 
                     style={[
-                      styles.conditionProgress,
+                      styles.conditionProgressFill,
                       { 
                         width: `${condition.score}%`,
                         backgroundColor: getRiskColor(condition.risk)
@@ -304,13 +316,14 @@ const RiskMeterScreen = ({ userData }) => {
                     ]}
                   />
                 </View>
+                <Text style={styles.conditionScore}>{condition.score}%</Text>
               </View>
 
               <View style={styles.factorsContainer}>
-                <Text style={styles.factorsLabel}>Key Risk Factors:</Text>
+                <Text style={styles.factorsLabel}>Key Factors:</Text>
                 <View style={styles.factorsList}>
                   {condition.factors.map((factor, factorIndex) => (
-                    <View key={factorIndex} style={styles.factorTag}>
+                    <View key={factorIndex} style={styles.factorChip}>
                       <Text style={styles.factorText}>{factor}</Text>
                     </View>
                   ))}
@@ -325,10 +338,12 @@ const RiskMeterScreen = ({ userData }) => {
           <Text style={styles.cardTitle}>Personalized Recommendations</Text>
           {getRecommendations(selectedSystem).map((rec, index) => (
             <View key={index} style={styles.recommendationItem}>
-              <Text style={styles.recommendationIcon}>{rec.icon}</Text>
               <View style={styles.recommendationContent}>
                 <Text style={styles.recommendationTitle}>{rec.title}</Text>
-                <Text style={styles.recommendationText}>{rec.description}</Text>
+                <Text style={styles.recommendationDescription}>{rec.description}</Text>
+              </View>
+              <View style={styles.recommendationAction}>
+                <Text style={styles.actionText}>Learn More</Text>
               </View>
             </View>
           ))}
@@ -341,87 +356,72 @@ const RiskMeterScreen = ({ userData }) => {
     const recommendations = {
       cardiovascular: [
         {
-          icon: '🏃‍♀️',
           title: 'Increase Cardio Exercise',
-          description: 'Aim for 150 minutes of moderate aerobic activity per week'
+          description: 'Aim for 150 minutes of moderate aerobic activity per week to strengthen your heart'
         },
         {
-          icon: '🥗',
           title: 'Heart-Healthy Diet',
-          description: 'Reduce saturated fats and increase omega-3 rich foods'
+          description: 'Reduce saturated fats and increase omega-3 rich foods like fish and nuts'
         },
         {
-          icon: '🧘‍♀️',
           title: 'Stress Management',
-          description: 'Practice meditation or yoga to lower blood pressure'
+          description: 'Practice meditation, yoga, or deep breathing to help lower blood pressure'
         }
       ],
       metabolic: [
         {
-          icon: '⚖️',
           title: 'Weight Management',
-          description: 'Maintain a healthy BMI through balanced nutrition'
+          description: 'Maintain a healthy BMI through balanced nutrition and regular exercise'
         },
         {
-          icon: '🍎',
           title: 'Blood Sugar Control',
-          description: 'Choose complex carbs and monitor portion sizes'
+          description: 'Choose complex carbohydrates and monitor portion sizes to stabilize glucose'
         },
         {
-          icon: '💧',
           title: 'Stay Hydrated',
-          description: 'Drink plenty of water to support metabolism'
+          description: 'Drink plenty of water throughout the day to support metabolic processes'
         }
       ],
       musculoskeletal: [
         {
-          icon: '💪',
           title: 'Strength Training',
-          description: 'Include resistance exercises 2-3 times per week'
+          description: 'Include resistance exercises 2-3 times per week to maintain muscle and bone density'
         },
         {
-          icon: '🦴',
           title: 'Bone Health',
-          description: 'Ensure adequate calcium and vitamin D intake'
+          description: 'Ensure adequate calcium and vitamin D intake through diet and supplements'
         },
         {
-          icon: '🧘‍♀️',
-          title: 'Flexibility',
-          description: 'Regular stretching to maintain joint mobility'
+          title: 'Flexibility & Mobility',
+          description: 'Regular stretching and movement to maintain joint range of motion'
         }
       ],
       neurological: [
         {
-          icon: '😴',
           title: 'Quality Sleep',
-          description: 'Aim for 7-9 hours of quality sleep nightly'
+          description: 'Aim for 7-9 hours of quality sleep nightly to support brain health and recovery'
         },
         {
-          icon: '🧠',
           title: 'Mental Stimulation',
-          description: 'Engage in puzzles, reading, or learning new skills'
+          description: 'Engage in puzzles, reading, or learning new skills to maintain cognitive function'
         },
         {
-          icon: '🤝',
           title: 'Social Connection',
-          description: 'Maintain strong social relationships and community ties'
+          description: 'Maintain strong relationships and community involvement for mental wellbeing'
         }
       ],
       respiratory: [
         {
-          icon: '🚫',
-          title: 'Avoid Pollutants',
-          description: 'Minimize exposure to smoke and air pollution'
+          title: 'Avoid Air Pollutants',
+          description: 'Minimize exposure to smoke, dust, and other environmental irritants'
         },
         {
-          icon: '🌿',
-          title: 'Deep Breathing',
-          description: 'Practice breathing exercises to improve lung capacity'
+          title: 'Breathing Exercises',
+          description: 'Practice deep breathing techniques to improve lung capacity and function'
         },
         {
-          icon: '🏠',
-          title: 'Air Quality',
-          description: 'Ensure good ventilation and clean air at home'
+          title: 'Indoor Air Quality',
+          description: 'Ensure good ventilation and consider air purifiers for your living space'
         }
       ]
     };
@@ -433,9 +433,9 @@ const RiskMeterScreen = ({ userData }) => {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Risk-o-meter</Text>
+        <Text style={styles.headerTitle}>Health Risk Assessment</Text>
         <Text style={styles.headerSubtitle}>
-          Your personalized health risk assessment
+          Understanding your personalized health risks
         </Text>
       </View>
 
@@ -490,28 +490,26 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   systemButton: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: 20,
+    borderRadius: 24,
     backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    minWidth: 100,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   systemButtonActive: {
     backgroundColor: '#1B5E20',
-  },
-  systemIcon: {
-    fontSize: 16,
-    marginBottom: 4,
+    borderColor: '#1B5E20',
   },
   systemButtonText: {
-    fontSize: 12,
+    fontSize: 14,
     color: '#6B7280',
     fontWeight: '500',
     textAlign: 'center',
   },
   systemButtonTextActive: {
     color: 'white',
+    fontWeight: '600',
   },
   scrollContainer: {
     flex: 1,
@@ -520,7 +518,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 24,
   },
-  // Overview Styles
+  
+  // Card Styles
   overviewCard: {
     backgroundColor: 'white',
     borderRadius: 16,
@@ -538,59 +537,65 @@ const styles = StyleSheet.create({
     color: '#1F2937',
     marginBottom: 20,
   },
-  riskScoreContainer: {
+  overviewContent: {
     alignItems: 'center',
   },
-  riskGauge: {
-    width: 160,
-    height: 80,
-    marginBottom: 24,
+  overviewStats: {
+    marginTop: 24,
+    width: '100%',
+  },
+  
+  // Gauge Styles
+  gaugeContainer: {
     position: 'relative',
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
   },
-  riskGaugeArc: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 8,
-    borderColor: '#E5E7EB',
-    borderBottomColor: 'transparent',
-    borderLeftColor: 'transparent',
+  gaugeBackground: {
     position: 'absolute',
   },
-  riskScoreCenter: {
-    alignItems: 'center',
-    marginTop: 20,
+  gaugeCircle: {
+    borderRadius: 100,
   },
-  riskScoreNumber: {
+  gaugeProgress: {
+    borderRadius: 100,
+    borderRightColor: 'transparent',
+    borderBottomColor: 'transparent',
+    position: 'absolute',
+  },
+  gaugeCenter: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gaugeScore: {
     fontSize: 32,
     fontWeight: 'bold',
     color: '#1F2937',
   },
-  riskScoreLabel: {
+  gaugeLabel: {
     fontSize: 14,
     color: '#6B7280',
     marginTop: 4,
   },
-  riskLegend: {
-    gap: 8,
-  },
-  riskLegendItem: {
-    flexDirection: 'row',
+  
+  // Risk Level Styles
+  riskLevel: {
+    padding: 16,
+    borderRadius: 12,
     alignItems: 'center',
   },
-  riskDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    marginRight: 8,
-  },
-  riskLegendText: {
-    fontSize: 12,
+  riskLevelLabel: {
+    fontSize: 14,
     color: '#6B7280',
+    marginBottom: 8,
   },
-  summaryCard: {
+  riskLevelValue: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  
+  // Distribution Styles
+  distributionCard: {
     backgroundColor: 'white',
     borderRadius: 16,
     padding: 24,
@@ -601,31 +606,34 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 2,
   },
-  summaryGrid: {
+  distributionGrid: {
     flexDirection: 'row',
     justifyContent: 'space-around',
   },
-  summaryItem: {
+  distributionItem: {
     alignItems: 'center',
     flex: 1,
   },
-  summaryNumber: {
-    fontSize: 24,
+  distributionDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginBottom: 12,
+  },
+  distributionNumber: {
+    fontSize: 28,
     fontWeight: 'bold',
     color: '#1F2937',
     marginBottom: 8,
   },
-  summaryLabel: {
+  distributionLabel: {
     fontSize: 12,
     color: '#6B7280',
-    marginBottom: 8,
+    textAlign: 'center',
   },
-  summaryBar: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-  },
-  quickOverviewCard: {
+  
+  // System Overview Styles
+  systemOverviewCard: {
     backgroundColor: 'white',
     borderRadius: 16,
     padding: 24,
@@ -636,7 +644,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 2,
   },
-  quickSystemItem: {
+  systemOverviewItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -644,72 +652,126 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#F3F4F6',
   },
-  quickSystemInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  systemInfo: {
     flex: 1,
   },
-  quickSystemText: {
-    marginLeft: 12,
-    flex: 1,
-  },
-  quickSystemName: {
+  systemName: {
     fontSize: 16,
     fontWeight: '600',
     color: '#1F2937',
+    marginBottom: 6,
   },
-  quickSystemRisk: {
-    fontSize: 14,
-    color: '#6B7280',
-    marginTop: 2,
-  },
-  quickSystemScore: {
+  systemRiskContainer: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  quickScoreText: {
-    fontSize: 18,
-    fontWeight: 'bold',
+  riskIndicator: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
     marginRight: 8,
   },
-  quickScoreArrow: {
-    fontSize: 16,
-    color: '#9CA3AF',
+  systemRisk: {
+    fontSize: 14,
+    color: '#6B7280',
   },
+  systemScore: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  systemScoreText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginRight: 12,
+  },
+  chevronRight: {
+    width: 6,
+    height: 10,
+    borderRightWidth: 2,
+    borderTopWidth: 2,
+    borderColor: '#9CA3AF',
+    transform: [{ rotate: '45deg' }],
+  },
+  
   // System Detail Styles
-  systemHeaderCard: {
+  systemDetailHeader: {
     borderRadius: 16,
     padding: 24,
     marginBottom: 24,
-  },
-  systemHeader: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
-  systemHeaderIcon: {
-    fontSize: 32,
-    marginRight: 16,
-  },
-  systemHeaderInfo: {
+  systemDetailInfo: {
     flex: 1,
   },
-  systemHeaderTitle: {
-    fontSize: 20,
+  systemDetailTitle: {
+    fontSize: 24,
     fontWeight: 'bold',
     color: '#1F2937',
+    marginBottom: 4,
   },
-  systemHeaderRisk: {
+  systemDetailSubtitle: {
     fontSize: 16,
+    color: '#6B7280',
+  },
+  systemDetailScore: {
+    alignItems: 'center',
+  },
+  systemDetailScoreText: {
+    fontSize: 32,
+    fontWeight: 'bold',
+  },
+  systemDetailScoreLabel: {
+    fontSize: 12,
     color: '#6B7280',
     marginTop: 4,
   },
-  systemScore: {
+  
+  // Risk Summary Styles
+  riskSummaryCard: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 24,
+    marginBottom: 24,
+    elevation: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+  },
+  riskSummaryContent: {
     alignItems: 'center',
   },
-  systemScoreNumber: {
-    fontSize: 28,
-    fontWeight: 'bold',
+  riskBadgeLarge: {
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 24,
+    borderWidth: 2,
+    marginBottom: 20,
   },
+  riskBadgeText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+  },
+  riskProgressBar: {
+    width: '100%',
+    height: 8,
+    backgroundColor: '#E5E7EB',
+    borderRadius: 4,
+    marginBottom: 12,
+  },
+  riskProgress: {
+    height: '100%',
+    borderRadius: 4,
+  },
+  riskProgressText: {
+    fontSize: 14,
+    color: '#6B7280',
+  },
+  
+  // Conditions Styles
   conditionsCard: {
     backgroundColor: 'white',
     borderRadius: 16,
@@ -723,7 +785,7 @@ const styles = StyleSheet.create({
   },
   conditionItem: {
     marginBottom: 24,
-    paddingBottom: 24,
+    paddingBottom: 20,
     borderBottomWidth: 1,
     borderBottomColor: '#F3F4F6',
   },
@@ -739,32 +801,37 @@ const styles = StyleSheet.create({
     color: '#1F2937',
     flex: 1,
   },
-  riskBadge: {
+  riskBadgeSmall: {
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
-    borderWidth: 1,
   },
-  riskBadgeText: {
+  riskBadgeSmallText: {
     fontSize: 12,
     fontWeight: '600',
   },
-  conditionScore: {
+  conditionProgress: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 16,
   },
-  conditionScoreLabel: {
-    fontSize: 14,
-    color: '#6B7280',
-    marginBottom: 8,
-  },
   conditionProgressBar: {
-    height: 8,
+    flex: 1,
+    height: 6,
     backgroundColor: '#E5E7EB',
-    borderRadius: 4,
+    borderRadius: 3,
+    marginRight: 12,
   },
-  conditionProgress: {
+  conditionProgressFill: {
     height: '100%',
-    borderRadius: 4,
+    borderRadius: 3,
+  },
+  conditionScore: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#6B7280',
+    minWidth: 40,
+    textAlign: 'right',
   },
   factorsContainer: {
     marginTop: 8,
@@ -773,22 +840,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#6B7280',
     marginBottom: 8,
+    fontWeight: '500',
   },
   factorsList: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
-  factorTag: {
+  factorChip: {
     backgroundColor: '#F3F4F6',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
   factorText: {
     fontSize: 12,
     color: '#6B7280',
+    fontWeight: '500',
   },
+  
+  // Recommendations Styles
   recommendationsCard: {
     backgroundColor: 'white',
     borderRadius: 16,
@@ -802,29 +875,43 @@ const styles = StyleSheet.create({
   },
   recommendationItem: {
     flexDirection: 'row',
-    marginBottom: 20,
-  },
-  recommendationIcon: {
-    fontSize: 24,
-    marginRight: 16,
-    marginTop: 4,
+    alignItems: 'center',
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
   },
   recommendationContent: {
     flex: 1,
+    marginRight: 16,
   },
   recommendationTitle: {
     fontSize: 16,
     fontWeight: '600',
     color: '#1F2937',
-    marginBottom: 4,
+    marginBottom: 6,
   },
-  recommendationText: {
+  recommendationDescription: {
     fontSize: 14,
     color: '#6B7280',
     lineHeight: 20,
   },
+  recommendationAction: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  actionText: {
+    fontSize: 12,
+    color: '#1B5E20',
+    fontWeight: '600',
+  },
+  
+  // Bottom Spacing
   bottomSpacing: {
-    height: 100,
+    height: 40,
   },
 });
 

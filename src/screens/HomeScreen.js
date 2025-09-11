@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import FyxlifeLogo from '../components/common/FyxlifeLogo';
 
 const HomeScreen = ({ userData }) => {
@@ -13,27 +13,97 @@ const HomeScreen = ({ userData }) => {
 
   const initializeGoals = () => {
     const baseGoals = [
-      { id: 1, title: 'Morning Walk', target: '20 min', progress: 15, unit: 'min', icon: '🚶‍♀️', completed: false },
-      { id: 2, title: 'Water Intake', target: '8 glasses', progress: 5, unit: 'glasses', icon: '💧', completed: false },
-      { id: 3, title: 'Sleep', target: '8 hours', progress: 7.5, unit: 'hours', icon: '😴', completed: false },
-      { id: 4, title: 'Meditation', target: '10 min', progress: 10, unit: 'min', icon: '🧘‍♀️', completed: true },
-      { id: 5, title: 'Healthy Meals', target: '3 meals', progress: 2, unit: 'meals', icon: '🥗', completed: false },
+      { 
+        id: 1, 
+        title: 'Morning Walk', 
+        target: 20, 
+        progress: 15, 
+        unit: 'min', 
+        icon: 'walk',
+        type: 'timer',
+        completed: false,
+        increment: 5
+      },
+      { 
+        id: 2, 
+        title: 'Water Intake', 
+        target: 8, 
+        progress: 5, 
+        unit: 'glasses', 
+        icon: 'water',
+        type: 'counter',
+        completed: false,
+        increment: 1
+      },
+      { 
+        id: 3, 
+        title: 'Sleep', 
+        target: 8, 
+        progress: 7.5, 
+        unit: 'hours', 
+        icon: 'sleep',
+        type: 'timer',
+        completed: false,
+        increment: 0.5
+      },
+      { 
+        id: 4, 
+        title: 'Meditation', 
+        target: 10, 
+        progress: 10, 
+        unit: 'min', 
+        icon: 'meditation',
+        type: 'timer',
+        completed: true,
+        increment: 5
+      },
+      { 
+        id: 5, 
+        title: 'Healthy Meals', 
+        target: 3, 
+        progress: 2, 
+        unit: 'meals', 
+        icon: 'meal',
+        type: 'counter',
+        completed: false,
+        increment: 1
+      },
     ];
     setTodayGoals(baseGoals);
   };
 
-  const toggleGoal = (goalId) => {
+  const updateGoalProgress = (goalId, increment) => {
+    setTodayGoals(prev => prev.map(goal => {
+      if (goal.id === goalId) {
+        let newProgress = goal.progress + increment;
+        newProgress = Math.max(0, Math.min(newProgress, goal.target * 1.5)); // Allow 150% of target
+        
+        const completed = newProgress >= goal.target;
+        
+        return {
+          ...goal,
+          progress: newProgress,
+          completed: completed
+        };
+      }
+      return goal;
+    }));
+  };
+
+  const toggleGoalComplete = (goalId) => {
     setTodayGoals(prev => prev.map(goal => 
       goal.id === goalId 
-        ? { ...goal, completed: !goal.completed, progress: !goal.completed ? goal.target : 0 }
+        ? { 
+            ...goal, 
+            completed: !goal.completed, 
+            progress: !goal.completed ? goal.target : Math.min(goal.progress, goal.target - goal.increment)
+          }
         : goal
     ));
   };
 
   const getProgressPercentage = (progress, target) => {
-    const targetNum = parseFloat(target);
-    const progressNum = parseFloat(progress);
-    return Math.min((progressNum / targetNum) * 100, 100);
+    return Math.min((progress / target) * 100, 100);
   };
 
   const getCompletedCount = () => {
@@ -45,6 +115,93 @@ const HomeScreen = ({ userData }) => {
     if (hour < 12) return 'Good morning';
     if (hour < 17) return 'Good afternoon';
     return 'Good evening';
+  };
+
+  const renderIcon = (iconType, size = 24, color = '#6B7280') => {
+    const iconStyle = {
+      width: size,
+      height: size,
+      alignItems: 'center',
+      justifyContent: 'center',
+    };
+
+    switch (iconType) {
+      case 'walk':
+        return (
+          <View style={iconStyle}>
+            <View style={[styles.walkIcon, { borderColor: color }]}>
+              <View style={[styles.walkBody, { backgroundColor: color }]} />
+              <View style={[styles.walkLeg1, { backgroundColor: color }]} />
+              <View style={[styles.walkLeg2, { backgroundColor: color }]} />
+            </View>
+          </View>
+        );
+      
+      case 'water':
+        return (
+          <View style={iconStyle}>
+            <View style={[styles.waterDrop, { borderColor: color }]}>
+              <View style={[styles.waterFill, { backgroundColor: color }]} />
+            </View>
+          </View>
+        );
+      
+      case 'sleep':
+        return (
+          <View style={iconStyle}>
+            <View style={[styles.sleepIcon, { borderColor: color }]}>
+              <View style={[styles.sleepEye1, { backgroundColor: color }]} />
+              <View style={[styles.sleepEye2, { backgroundColor: color }]} />
+              <View style={[styles.sleepMouth, { borderColor: color }]} />
+            </View>
+          </View>
+        );
+      
+      case 'meditation':
+        return (
+          <View style={iconStyle}>
+            <View style={[styles.meditationIcon, { borderColor: color }]}>
+              <View style={[styles.meditationBody, { backgroundColor: color }]} />
+              <View style={[styles.meditationArm1, { backgroundColor: color }]} />
+              <View style={[styles.meditationArm2, { backgroundColor: color }]} />
+            </View>
+          </View>
+        );
+      
+      case 'meal':
+        return (
+          <View style={iconStyle}>
+            <View style={[styles.mealPlate, { borderColor: color }]}>
+              <View style={[styles.mealFood1, { backgroundColor: color }]} />
+              <View style={[styles.mealFood2, { backgroundColor: color }]} />
+              <View style={[styles.mealFood3, { backgroundColor: color }]} />
+            </View>
+          </View>
+        );
+      
+      case 'fire':
+        return (
+          <View style={iconStyle}>
+            <View style={styles.fireIcon}>
+              <View style={[styles.fireFlame1, { backgroundColor: '#F59E0B' }]} />
+              <View style={[styles.fireFlame2, { backgroundColor: '#EF4444' }]} />
+              <View style={[styles.fireFlame3, { backgroundColor: '#F97316' }]} />
+            </View>
+          </View>
+        );
+      
+      default:
+        return <View style={iconStyle} />;
+    }
+  };
+
+  const formatProgressDisplay = (progress, unit) => {
+    if (unit === 'hours' && progress !== Math.floor(progress)) {
+      const hours = Math.floor(progress);
+      const minutes = Math.round((progress - hours) * 60);
+      return `${hours}h ${minutes}m`;
+    }
+    return `${progress} ${unit}`;
   };
 
   return (
@@ -61,7 +218,8 @@ const HomeScreen = ({ userData }) => {
         
         {/* Streak Counter */}
         <View style={styles.streakContainer}>
-          <Text style={styles.streakText}>🔥 You're on a {streakCount}-day streak!</Text>
+          {renderIcon('fire', 20, '#92400E')}
+          <Text style={styles.streakText}>You're on a {streakCount}-day streak!</Text>
         </View>
       </View>
 
@@ -86,17 +244,16 @@ const HomeScreen = ({ userData }) => {
         <Text style={styles.sectionTitle}>Today's Wellness Goals</Text>
         <View style={styles.goalsContainer}>
           {todayGoals.map((goal) => (
-            <TouchableOpacity
+            <View
               key={goal.id}
               style={[
                 styles.goalCard,
                 goal.completed && styles.goalCardCompleted
               ]}
-              onPress={() => toggleGoal(goal.id)}
             >
               <View style={styles.goalHeader}>
                 <View style={styles.goalTitleRow}>
-                  <Text style={styles.goalIcon}>{goal.icon}</Text>
+                  {renderIcon(goal.icon, 28, goal.completed ? '#1B5E20' : '#6B7280')}
                   <View style={styles.goalInfo}>
                     <Text style={[
                       styles.goalTitle,
@@ -105,16 +262,25 @@ const HomeScreen = ({ userData }) => {
                       {goal.title}
                     </Text>
                     <Text style={styles.goalTarget}>
-                      {goal.progress} / {goal.target}
+                      {formatProgressDisplay(goal.progress, goal.unit)} / {goal.target} {goal.unit}
                     </Text>
                   </View>
                 </View>
-                <View style={[
-                  styles.checkBox,
-                  goal.completed && styles.checkBoxCompleted
-                ]}>
-                  {goal.completed && <Text style={styles.checkMark}>✓</Text>}
-                </View>
+                
+                <TouchableOpacity
+                  style={[
+                    styles.checkBox,
+                    goal.completed && styles.checkBoxCompleted
+                  ]}
+                  onPress={() => toggleGoalComplete(goal.id)}
+                >
+                  {goal.completed && (
+                    <View style={styles.checkMark}>
+                      <View style={styles.checkLine1} />
+                      <View style={styles.checkLine2} />
+                    </View>
+                  )}
+                </TouchableOpacity>
               </View>
               
               {/* Progress Bar */}
@@ -128,10 +294,39 @@ const HomeScreen = ({ userData }) => {
                 />
               </View>
               
-              <Text style={styles.progressText}>
-                {Math.round(getProgressPercentage(goal.progress, goal.target))}% Complete
-              </Text>
-            </TouchableOpacity>
+              <View style={styles.goalFooter}>
+                <Text style={styles.progressText}>
+                  {Math.round(getProgressPercentage(goal.progress, goal.target))}% Complete
+                </Text>
+                
+                {/* Interactive Controls */}
+                <View style={styles.controlsContainer}>
+                  <TouchableOpacity
+                    style={[styles.controlButton, styles.decrementButton]}
+                    onPress={() => updateGoalProgress(goal.id, -goal.increment)}
+                    disabled={goal.progress <= 0}
+                  >
+                    <View style={styles.minusIcon} />
+                  </TouchableOpacity>
+                  
+                  <View style={styles.progressDisplay}>
+                    <Text style={styles.progressDisplayText}>
+                      {formatProgressDisplay(goal.progress, goal.unit)}
+                    </Text>
+                  </View>
+                  
+                  <TouchableOpacity
+                    style={[styles.controlButton, styles.incrementButton]}
+                    onPress={() => updateGoalProgress(goal.id, goal.increment)}
+                  >
+                    <View style={styles.plusIcon}>
+                      <View style={styles.plusVertical} />
+                      <View style={styles.plusHorizontal} />
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
           ))}
         </View>
       </View>
@@ -141,15 +336,32 @@ const HomeScreen = ({ userData }) => {
         <Text style={styles.sectionTitle}>Quick Actions</Text>
         <View style={styles.quickActionsRow}>
           <TouchableOpacity style={styles.quickActionCard}>
-            <Text style={styles.quickActionIcon}>📝</Text>
+            <View style={styles.quickActionIcon}>
+              <View style={styles.logIcon}>
+                <View style={styles.logPaper} />
+                <View style={styles.logPencil} />
+              </View>
+            </View>
             <Text style={styles.quickActionText}>Log Activity</Text>
           </TouchableOpacity>
+          
           <TouchableOpacity style={styles.quickActionCard}>
-            <Text style={styles.quickActionIcon}>🔄</Text>
+            <View style={styles.quickActionIcon}>
+              <View style={styles.swapIcon}>
+                <View style={styles.swapArrow1} />
+                <View style={styles.swapArrow2} />
+              </View>
+            </View>
             <Text style={styles.quickActionText}>Swap Goal</Text>
           </TouchableOpacity>
+          
           <TouchableOpacity style={styles.quickActionCard}>
-            <Text style={styles.quickActionIcon}>💡</Text>
+            <View style={styles.quickActionIcon}>
+              <View style={styles.tipIcon}>
+                <View style={styles.tipBulb} />
+                <View style={styles.tipBase} />
+              </View>
+            </View>
             <Text style={styles.quickActionText}>Get Tips</Text>
           </TouchableOpacity>
         </View>
@@ -202,11 +414,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 12,
     alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
   },
   streakText: {
     fontSize: 16,
     color: '#92400E',
     fontWeight: '600',
+    marginLeft: 8,
   },
   summarySection: {
     paddingHorizontal: 24,
@@ -284,12 +499,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
-  goalIcon: {
-    fontSize: 24,
-    marginRight: 12,
-  },
   goalInfo: {
     flex: 1,
+    marginLeft: 12,
   },
   goalTitle: {
     fontSize: 16,
@@ -319,15 +531,35 @@ const styles = StyleSheet.create({
     borderColor: '#1B5E20',
   },
   checkMark: {
-    color: 'white',
-    fontSize: 14,
-    fontWeight: 'bold',
+    width: 12,
+    height: 12,
+    position: 'relative',
+  },
+  checkLine1: {
+    position: 'absolute',
+    width: 6,
+    height: 2,
+    backgroundColor: 'white',
+    borderRadius: 1,
+    transform: [{ rotate: '45deg' }],
+    top: 6,
+    left: 2,
+  },
+  checkLine2: {
+    position: 'absolute',
+    width: 10,
+    height: 2,
+    backgroundColor: 'white',
+    borderRadius: 1,
+    transform: [{ rotate: '-45deg' }],
+    top: 4,
+    left: 4,
   },
   progressContainer: {
     height: 6,
     backgroundColor: '#E5E7EB',
     borderRadius: 3,
-    marginBottom: 12,
+    marginBottom: 16,
   },
   progressBar: {
     height: '100%',
@@ -338,10 +570,71 @@ const styles = StyleSheet.create({
   progressBarCompleted: {
     backgroundColor: '#22C55E',
   },
+  goalFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   progressText: {
     fontSize: 12,
     color: '#6B7280',
-    textAlign: 'right',
+    flex: 1,
+  },
+  controlsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  controlButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+  },
+  decrementButton: {
+    backgroundColor: '#FEF2F2',
+    borderColor: '#EF4444',
+  },
+  incrementButton: {
+    backgroundColor: '#F0F9FF',
+    borderColor: '#1B5E20',
+  },
+  minusIcon: {
+    width: 12,
+    height: 2,
+    backgroundColor: '#EF4444',
+    borderRadius: 1,
+  },
+  plusIcon: {
+    width: 12,
+    height: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plusVertical: {
+    position: 'absolute',
+    width: 2,
+    height: 12,
+    backgroundColor: '#1B5E20',
+    borderRadius: 1,
+  },
+  plusHorizontal: {
+    position: 'absolute',
+    width: 12,
+    height: 2,
+    backgroundColor: '#1B5E20',
+    borderRadius: 1,
+  },
+  progressDisplay: {
+    minWidth: 80,
+    alignItems: 'center',
+  },
+  progressDisplayText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1F2937',
   },
   quickActionsRow: {
     flexDirection: 'row',
@@ -360,8 +653,11 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   quickActionIcon: {
-    fontSize: 20,
+    width: 32,
+    height: 32,
     marginBottom: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   quickActionText: {
     fontSize: 12,
@@ -371,6 +667,269 @@ const styles = StyleSheet.create({
   },
   bottomSpacing: {
     height: 100,
+  },
+
+  // Custom Icon Styles
+  walkIcon: {
+    width: 20,
+    height: 20,
+    borderWidth: 2,
+    borderRadius: 10,
+    position: 'relative',
+  },
+  walkBody: {
+    width: 6,
+    height: 8,
+    borderRadius: 3,
+    position: 'absolute',
+    top: 2,
+    left: 5,
+  },
+  walkLeg1: {
+    width: 2,
+    height: 6,
+    position: 'absolute',
+    bottom: 1,
+    left: 4,
+  },
+  walkLeg2: {
+    width: 2,
+    height: 4,
+    position: 'absolute',
+    bottom: 1,
+    left: 8,
+  },
+
+  waterDrop: {
+    width: 16,
+    height: 20,
+    borderRadius: 8,
+    borderTopLeftRadius: 2,
+    borderTopRightRadius: 2,
+    borderWidth: 2,
+    position: 'relative',
+    transform: [{ rotate: '45deg' }],
+  },
+  waterFill: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '60%',
+    borderRadius: 6,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+  },
+
+  sleepIcon: {
+    width: 20,
+    height: 16,
+    borderRadius: 10,
+    borderWidth: 2,
+    position: 'relative',
+  },
+  sleepEye1: {
+    width: 2,
+    height: 2,
+    borderRadius: 1,
+    position: 'absolute',
+    top: 4,
+    left: 5,
+  },
+  sleepEye2: {
+    width: 2,
+    height: 2,
+    borderRadius: 1,
+    position: 'absolute',
+    top: 4,
+    left: 11,
+  },
+  sleepMouth: {
+    width: 6,
+    height: 3,
+    borderRadius: 3,
+    borderWidth: 1,
+    borderTopWidth: 0,
+    position: 'absolute',
+    bottom: 4,
+    left: 6,
+  },
+
+  meditationIcon: {
+    width: 18,
+    height: 18,
+    position: 'relative',
+  },
+  meditationBody: {
+    width: 8,
+    height: 12,
+    borderRadius: 4,
+    position: 'absolute',
+    top: 3,
+    left: 5,
+  },
+  meditationArm1: {
+    width: 4,
+    height: 2,
+    borderRadius: 2,
+    position: 'absolute',
+    top: 6,
+    left: 1,
+  },
+  meditationArm2: {
+    width: 4,
+    height: 2,
+    borderRadius: 2,
+    position: 'absolute',
+    top: 6,
+    right: 1,
+  },
+
+  mealPlate: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    position: 'relative',
+  },
+  mealFood1: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    position: 'absolute',
+    top: 4,
+    left: 4,
+  },
+  mealFood2: {
+    width: 3,
+    height: 3,
+    borderRadius: 1.5,
+    position: 'absolute',
+    top: 6,
+    right: 4,
+  },
+  mealFood3: {
+    width: 6,
+    height: 3,
+    borderRadius: 1.5,
+    position: 'absolute',
+    bottom: 4,
+    left: 6,
+  },
+
+  fireIcon: {
+    width: 16,
+    height: 20,
+    position: 'relative',
+  },
+  fireFlame1: {
+    width: 8,
+    height: 12,
+    borderRadius: 4,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    position: 'absolute',
+    bottom: 0,
+    left: 4,
+  },
+  fireFlame2: {
+    width: 6,
+    height: 8,
+    borderRadius: 3,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+    position: 'absolute',
+    bottom: 2,
+    left: 2,
+  },
+  fireFlame3: {
+    width: 4,
+    height: 6,
+    borderRadius: 2,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+    position: 'absolute',
+    bottom: 1,
+    right: 2,
+  },
+
+  // Quick Action Icons
+  logIcon: {
+    width: 20,
+    height: 24,
+    position: 'relative',
+  },
+  logPaper: {
+    width: 16,
+    height: 20,
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderColor: '#9CA3AF',
+    borderRadius: 2,
+    position: 'absolute',
+    top: 2,
+    left: 2,
+  },
+  logPencil: {
+    width: 8,
+    height: 2,
+    backgroundColor: '#F59E0B',
+    borderRadius: 1,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    transform: [{ rotate: '45deg' }],
+  },
+
+  swapIcon: {
+    width: 20,
+    height: 16,
+    position: 'relative',
+  },
+  swapArrow1: {
+    width: 12,
+    height: 2,
+    backgroundColor: '#1B5E20',
+    borderRadius: 1,
+    position: 'absolute',
+    top: 3,
+    left: 0,
+  },
+  swapArrow2: {
+    width: 12,
+    height: 2,
+    backgroundColor: '#1B5E20',
+    borderRadius: 1,
+    position: 'absolute',
+    bottom: 3,
+    right: 0,
+  },
+
+  tipIcon: {
+    width: 16,
+    height: 20,
+    position: 'relative',
+  },
+  tipBulb: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: '#F59E0B',
+    position: 'absolute',
+    top: 0,
+    left: 2,
+  },
+  tipBase: {
+    width: 8,
+    height: 4,
+    backgroundColor: '#9CA3AF',
+    borderRadius: 2,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+    position: 'absolute',
+    bottom: 0,
+    left: 4,
   },
 });
 
